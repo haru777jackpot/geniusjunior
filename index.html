@@ -1,0 +1,507 @@
+<!DOCTYP<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-book Center - หนังสือเตรียมสอบเข้า ม.1</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            padding: 40px 0;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .book-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .book-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--book-color);
+        }
+        
+        .book-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        
+        .book-card.math { --book-color: #ff6b6b; }
+        .book-card.chemistry { --book-color: #4ecdc4; }
+        .book-card.physics { --book-color: #45b7d1; }
+        .book-card.biology { --book-color: #96ceb4; }
+        .book-card.astronomy { --book-color: #9b59b6; }
+        .book-card.english { --book-color: #f39c12; }
+        
+        .book-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            background: var(--book-color);
+        }
+        
+        .book-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+            text-align: center;
+        }
+        
+        .book-description {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            text-align: center;
+        }
+        
+        .book-features {
+            list-style: none;
+            margin-bottom: 20px;
+        }
+        
+        .book-features li {
+            padding: 5px 0;
+            color: #555;
+            position: relative;
+            padding-left: 20px;
+        }
+        
+        .book-features li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--book-color);
+            font-weight: bold;
+        }
+        
+        .price-section {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .price {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--book-color);
+            margin-bottom: 15px;
+        }
+        
+        .buy-button {
+            background: var(--book-color);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .buy-button:hover {
+            opacity: 0.9;
+            transform: scale(1.05);
+        }
+        
+        .cart {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 50px;
+            padding: 15px 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .cart:hover {
+            transform: scale(1.05);
+        }
+        
+        .cart-count {
+            background: #ff6b6b;
+            color: white;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal h2 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .cart-item:last-child {
+            border-bottom: none;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-top: 10px;
+            padding-top: 15px;
+            border-top: 2px solid #333;
+        }
+        
+        .close-button {
+            background: #666;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+        }
+        
+        .checkout-button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 100%;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+        
+        .checkout-button:hover {
+            background: #45a049;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .books-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .cart {
+                position: relative;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 E-book Center</h1>
+            <p class="subtitle">หนังสือเตรียมสอบเข้า ม.1 คุณภาพสูง ราคาสุดคุ้ม</p>
+        </header>
+        
+        <div class="cart" onclick="showCart()">
+            <span>🛒 ตะกร้า</span>
+            <div class="cart-count" id="cartCount">0</div>
+        </div>
+        
+        <div class="books-grid">
+            <div class="book-card math">
+                <div class="book-icon">📊</div>
+                <h3 class="book-title">คณิตศาสตร์ ป.6</h3>
+                <p class="book-description">เตรียมตัวสอบเข้า ม.1 ด้วยเนื้อหาคณิตศาสตร์ที่ครบถ้วน</p>
+                <ul class="book-features">
+                    <li>เลขคณิต และพีชคณิตเบื้องต้น</li>
+                    <li>เรขาคณิต และการวัด</li>
+                    <li>สถิติ และความน่าจะเป็น</li>
+                    <li>แบบฝึกหัด 200+ ข้อ</li>
+                    <li>เฉลยละเอียด</li>
+                </ul>
+                <div class="price-section">
+                    <div class="price">50 บาท</div>
+                    <button class="buy-button" onclick="addToCart('คณิตศาสตร์ ป.6', 50)">ซื้อเลย</button>
+                </div>
+            </div>
+            
+            <div class="book-card chemistry">
+                <div class="book-icon">🧪</div>
+                <h3 class="book-title">เคมี ป.6</h3>
+                <p class="book-description">ความรู้พื้นฐานเคมี เพื่อเตรียมพร้อมสู่ระดับมัธยมต้น</p>
+                <ul class="book-features">
+                    <li>สสารและสมบัติ</li>
+                    <li>การเปลี่ยนแปลงของสสาร</li>
+                    <li>กรด เบส เกลือ</li>
+                    <li>การทดลองจริง</li>
+                    <li>แบบทดสอบ</li>
+                </ul>
+                <div class="price-section">
+                    <div class="price">50 บาท</div>
+                    <button class="buy-button" onclick="addToCart('เคมี ป.6', 50)">ซื้อเลย</button>
+                </div>
+            </div>
+            
+            <div class="book-card physics">
+                <div class="book-icon">⚡</div>
+                <h3 class="book-title">ฟิสิกส์ ป.6</h3>
+                <p class="book-description">หลักการฟิสิกส์พื้นฐาน ที่จำเป็นสำหรับนักเรียน ม.1</p>
+                <ul class="book-features">
+                    <li>แรงและการเคลื่อนที่</li>
+                    <li>พลังงานและงาน</li>
+                    <li>เสียงและแสง</li>
+                    <li>ไฟฟ้าเบื้องต้น</li>
+                    <li>การทดลองง่ายๆ</li>
+                </ul>
+                <div class="price-section">
+                    <div class="price">50 บาท</div>
+                    <button class="buy-button" onclick="addToCart('ฟิสิกส์ ป.6', 50)">ซื้อเลย</button>
+                </div>
+            </div>
+            
+            <div class="book-card biology">
+                <div class="book-icon">🧬</div>
+                <h3 class="book-title">ชีววิทยา ป.6</h3>
+                <p class="book-description">ศึกษาสิ่งมีชีวิต และระบบต่างๆ ในร่างกาย</p>
+                <ul class="book-features">
+                    <li>เซลล์และระบบชีวิต</li>
+                    <li>ระบบในร่างกายมนุษย์</li>
+                    <li>พืชและสัตว์</li>
+                    <li>ระบบนิเวศ</li>
+                    <li>พันธุกรรมเบื้องต้น</li>
+                </ul>
+                <div class="price-section">
+                    <div class="price">50 บาท</div>
+                    <button class="buy-button" onclick="addToCart('ชีววิทยา ป.6', 50)">ซื้อเลย</button>
+                </div>
+            </div>
+            
+            <div class="book-card astronomy">
+                <div class="book-icon">🌟</div>
+                <h3 class="book-title">ดาราศาสตร์ ป.6</h3>
+                <p class="book-description">สำรวจจักรวาล ดวงดาว และระบบสุริยะ</p>
+                <ul class="book-features">
+                    <li>ระบบสุริยะ</li>
+                    <li>ดาว ดวงจันทร์</li>
+                    <li>กาแล็กซี่และจักรวาล</li>
+                    <li>การสำรวจอวกาศ</li>
+                    <li>แผนที่ดาว</li>
+                </ul>
+                <div class="price-section">
+                    <div class="price">50 บาท</div>
+                    <button class="buy-button" onclick="addToCart('ดาราศาสตร์ ป.6', 50)">ซื้อเลย</button>
+                </div>
+            </div>
+            
+            <div class="book-card english">
+                <div class="book-icon">📝</div>
+                <h3 class="book-title">ไวยากรณ์อังกฤษ ป.6</h3>
+                <p class="book-description">พื้นฐานไวยากรณ์อังกฤษ สำหรับสอบเข้า ม.1</p>
+                <ul class="book-features">
+                    <li>Parts of Speech</li>
+                    <li>Tenses พื้นฐาน</li>
+                    <li>Sentence Structure</li>
+                    <li>Vocabulary สำคัญ</li>
+                    <li>แบบฝึกหัด + เฉลย</li>
+                </ul>
+                <div class="price-section">
+                    <div class="price">50 บาท</div>
+                    <button class="buy-button" onclick="addToCart('ไวยากรณ์อังกฤษ ป.6', 50)">ซื้อเลย</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="cartModal">
+        <div class="modal-content">
+            <h2>🛒 ตะกร้าสินค้า</h2>
+            <div id="cartItems"></div>
+            <button class="checkout-button" onclick="checkout()">สั่งซื้อ</button>
+            <button class="close-button" onclick="hideCart()">ปิด</button>
+        </div>
+    </div>
+    
+    <script>
+        let cart = [];
+        
+        function addToCart(bookName, price) {
+            // Check if book already exists in cart
+            const existingItem = cart.find(item => item.name === bookName);
+            if (existingItem) {
+                alert('หนังสือนี้มีอยู่ในตะกร้าแล้ว!');
+                return;
+            }
+            
+            cart.push({ name: bookName, price: price });
+            updateCartDisplay();
+            
+            // Show success animation
+            const button = event.target;
+            const originalText = button.textContent;
+            button.textContent = 'เพิ่มแล้ว ✓';
+            button.style.background = '#4CAF50';
+            
+            setTimeout(() => {
+                button.textContent = originalText;
+                button.style.background = '';
+            }, 1500);
+        }
+        
+        function updateCartDisplay() {
+            document.getElementById('cartCount').textContent = cart.length;
+        }
+        
+        function showCart() {
+            const cartItems = document.getElementById('cartItems');
+            let html = '';
+            let total = 0;
+            
+            if (cart.length === 0) {
+                html = '<p style="text-align: center; color: #666;">ตะกร้าว่าง</p>';
+            } else {
+                cart.forEach((item, index) => {
+                    html += `
+                        <div class="cart-item">
+                            <span>${item.name}</span>
+                            <span>${item.price} บาท <button onclick="removeFromCart(${index})" style="background: #ff6b6b; color: white; border: none; border-radius: 3px; padding: 2px 8px; cursor: pointer; margin-left: 10px;">ลบ</button></span>
+                        </div>
+                    `;
+                    total += item.price;
+                });
+                
+                html += `
+                    <div class="cart-item">
+                        <span>รวมทั้งหมด:</span>
+                        <span>${total} บาท</span>
+                    </div>
+                `;
+            }
+            
+            cartItems.innerHTML = html;
+            document.getElementById('cartModal').style.display = 'flex';
+        }
+        
+        function hideCart() {
+            document.getElementById('cartModal').style.display = 'none';
+        }
+        
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartDisplay();
+            showCart(); // Refresh the cart display
+        }
+        
+        function checkout() {
+            if (cart.length === 0) {
+                alert('ตะกร้าว่าง กรุณาเลือกหนังสือก่อน');
+                return;
+            }
+            
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            const bookList = cart.map(item => item.name).join(', ');
+            
+            alert(`สั่งซื้อสำเร็จ!\n\nหนังสือ: ${bookList}\nรวม: ${total} บาท\n\nขอบคุณที่ใช้บริการ! หนังสือจะส่งไปที่อีเมลของคุณภายใน 24 ชั่วโมง`);
+            
+            cart = [];
+            updateCartDisplay();
+            hideCart();
+        }
+        
+        // Close modal when clicking outside
+        document.getElementById('cartModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideCart();
+            }
+        });
+    </script>
+</body>
+</html>
